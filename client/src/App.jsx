@@ -33,7 +33,7 @@ export default function App() {
       localStorage.setItem("clk_uid", user.id);
       writeJSON("clk_user", { name: user.name, email: user.email, picture: user.picture });
       localStorage.setItem("clk_api", API_BASE);
-      window.location.replace("/app.html");
+      window.location.replace("/app/");
     } catch (e) {
       if (!tokenStore.get()) { setError(e.message); return setPhase("login"); } // session expired, or the account was disabled
       setError(e.network ? "Can't reach the server. Check your connection and try again." : e.message);

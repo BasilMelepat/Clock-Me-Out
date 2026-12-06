@@ -1,6 +1,6 @@
 {
   "name": "clock-me-out-server",
-  "version": "3.12.40+40",
+  "version": "3.12.42+42",
   "private": true,
   "type": "module",
   "scripts": {

@@ -2,9 +2,9 @@
    Keeps the app shell (pages, icons, scripts, fonts) available offline.
    Your saved data is never cached here: it lives in the API (another origin) and the app loads it from the cloud first.
    Update VERSION with every release so old caches are cleared. */
-const VERSION = '3.12.40';
+const VERSION = '3.12.42';
 const CACHE = `clock-me-out-${VERSION}`;
-const PRECACHE = ['/', '/app.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon.svg', '/mascot-dir.webp', '/mascot-react.webp'];
+const PRECACHE = ['/', '/app/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon.svg', '/mascot-dir.webp', '/mascot-react.webp'];
 const EXTERNAL = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', (event) => {
@@ -51,8 +51,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (url.pathname === '/sw.js') return;
-    if (req.mode === 'navigate') return event.respondWith(networkFirst(req, url.pathname.startsWith('/app') ? '/app.html' : '/'));
-    if (url.pathname === '/app.html') return event.respondWith(networkFirst(req, '/app.html'));
+    if (req.mode === 'navigate') return event.respondWith(networkFirst(req, url.pathname.startsWith('/app') ? '/app/' : '/'));
     if (url.pathname.startsWith('/assets/') || /\.(?:png|webp|svg|ico)$/.test(url.pathname)) return event.respondWith(cacheFirst(req));
     return event.respondWith(staleWhileRevalidate(req));
   }

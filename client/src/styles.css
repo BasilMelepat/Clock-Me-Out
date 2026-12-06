@@ -1,4 +1,4 @@
-/* Sign-in page: uses the same colours, font and card style as the app (public/app.html). */
+/* Sign-in page: uses the same colours, font and card style as the app (src/app/app.css). */
 :root {
   --deep: #0B2A4A;
   --sky: #4FA8E8;
