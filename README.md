@@ -6,9 +6,17 @@ React sign-in page · Express API · MongoDB.
 ```
 clock-me-out/
 ├── client/
-│   ├── public/app.html   the Clock me Out app (v3.12.40) with cloud sync and a "Sign out" row in Settings
-│   └── src/              sign-in page (Google or email) and the admin dashboard
-└── server/               Express API
+│   ├── index.html            sign-in + admin page (Vite entry)
+│   ├── app/index.html        the app page (Vite entry, served at /app/)
+│   └── src/
+│       ├── App.jsx, Admin.jsx   sign-in page (Google or email) and the admin dashboard
+│       └── app/                 the Clock me Out app (v3.12.42), React shell + modules
+│           ├── main.jsx, AppPage.jsx, boot.js
+│           ├── shell/           Splash, Header, Views (static markup as JSX)
+│           ├── cloudSync.js     cloud sync engine (runs first)
+│           ├── core.js          app logic (shift, log, calendar, overview, settings, mascot)
+│           └── app.css
+└── server/                   Express API
 ```
 
 ## Getting started
@@ -86,7 +94,7 @@ Open **https://clock-me-out.vercel.app/admin** and sign in with the admin email 
 | `PUT /api/state` | Replace the user's saved data |
 
 ## Versioning
-MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge and `client/public/sw.js` are stamped from `client/package.json` by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.40).
+MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.42).
 - **MAJOR:** a big redesign or a change that breaks saved data.
 - **MINOR:** a new feature.
 - **PATCH:** a fix or small tweak.
@@ -101,4 +109,4 @@ The mascot is based on [page-mascot](https://github.com/nilbuild/page-mascot) (M
 - There is no email verification or "forgot password" yet (both need an email-sending service).
 - The shift's `savedAt` timestamp is ignored when comparing copies, so re-saving the same data never counts as a change.
 - The session token is kept in the browser for 30 days.
-- To change the app itself, edit `client/public/app.html` and keep the sync `<script>` at the top of `<head>`.
+- To change the app itself, edit `client/src/app/` (markup in `shell/`, logic in `core.js`, styles in `app.css`). `boot.js` starts `cloudSync.js` first; it calls `window.clkStartApp` once the cloud data is loaded, which runs `startApp()` from `core.js`.
