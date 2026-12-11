@@ -35,5 +35,4 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.dmg
             desktop/dist/*.AppImage
-            desktop/dist/*.deb
           if-no-files-found: error
