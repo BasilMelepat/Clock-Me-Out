@@ -10,7 +10,7 @@ clock-me-out/
 │   ├── app/index.html        the app page (Vite entry, served at /app/)
 │   └── src/
 │       ├── App.jsx, Admin.jsx   sign-in page (Google or email) and the admin dashboard
-│       └── app/                 the Clock me Out app (v3.12.42), React shell + modules
+│       └── app/                 the Clock me Out app (v3.12.44), React shell + modules
 │           ├── main.jsx, AppPage.jsx, boot.js
 │           ├── shell/           Splash, Header, Views (static markup as JSX)
 │           ├── cloudSync.js     cloud sync engine (runs first)
@@ -27,6 +27,18 @@ clock-me-out/
 4. **Install it like an app (optional).** On a phone, use your browser's *Add to Home Screen* / *Install app*. On desktop Chrome or Edge, click the install icon in the address bar, or use **Settings → Profile → Install app**. It then opens in its own window, and the app itself still opens when you are offline (your data loads from the cloud, or the last copy on the device).
 
 Signing out is under **Settings → Cloud sync → Sign out**.
+
+## Desktop app (Windows, macOS, Linux)
+`desktop/` is an Electron wrapper around the hosted app. It adds a tray icon, an always-on-top shift widget and clock-out notifications. Your data still lives in the cloud; the desktop app signs in the same way as the website.
+
+- **Widget:** on Windows it docks into the taskbar row, to the right of the weather widget: a progress ring, time left and clock-out time. Drag it left or right along the taskbar to adjust. Without a bottom taskbar (or with **Dock widget on taskbar** off) it is a floating card with a progress bar that snaps to screen edges and can be dragged anywhere. Double-click opens the app, right-click opens options.
+- **Tray icon:** tooltip shows the clock-out time and time left (macOS shows time left in the menu bar). Left-click toggles the widget (macOS: opens the menu), double-click opens the app, right-click opens the menu.
+- **Taskbar button:** while the app window is open it shows shift progress. Closing the window sends it to the tray; the widget and notifications keep running. Quit from the tray menu.
+- **Notifications:** 10 minutes before clock-out and at clock-out.
+- **Start with system:** tray menu option; starts hidden in the tray.
+- The widget reads the shift from the open app, and from your cloud copy while the window is hidden, so a clock-in made on your phone shows up within about a minute.
+
+Run it: `cd desktop && npm install && npm start`. Build an installer: `npm run dist:win` (or `dist:mac`, `dist:linux`); the output is in `desktop/dist/`. Without a local build, run **Actions → Desktop installers → Run workflow** on GitHub and download the installer from the run's artifacts. To point it at another deployment, set `CLOCKMEOUT_URL`.
 
 ## How it works
 1. The sign-in page has **Sign in / Sign up** tabs: email + password, or Google. After signing in it loads your saved data and opens the app.
@@ -94,7 +106,7 @@ Open **https://clock-me-out.vercel.app/admin** and sign in with the admin email 
 | `PUT /api/state` | Replace the user's saved data |
 
 ## Versioning
-MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.42).
+MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.44).
 - **MAJOR:** a big redesign or a change that breaks saved data.
 - **MINOR:** a new feature.
 - **PATCH:** a fix or small tweak.

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'" />
+  <title>Clock me Out widget</title>
+  <style>
+    :root { --accent: #4FA8E8; --bg: #FFFFFF; --ink: #14202C; --muted: #5E6E7E; --track: rgba(127, 140, 155, .22); }
+    * { box-sizing: border-box; margin: 0; user-select: none; -webkit-user-select: none; }
+    html, body { height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body.dark { --ink: #EAF2FA; --muted: #9FB0C2; }
+    .card {
+      height: 100%; padding: 10px 14px 12px; border-radius: 16px; background: var(--bg); color: var(--ink);
+      border: 1px solid rgba(127, 140, 155, .28); display: flex; flex-direction: column; justify-content: space-between; cursor: grab;
+    }
+    .card:active { cursor: grabbing; }
+    .top { display: flex; align-items: center; justify-content: space-between; }
+    .label { font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+    .x { all: unset; width: 18px; height: 18px; line-height: 17px; text-align: center; border-radius: 9px; color: var(--muted); font-size: 15px; cursor: pointer; }
+    .x:hover { background: var(--track); color: var(--ink); }
+    .big { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .6s linear; }
+    .ring, .text .top.hidden { display: none; }
+    .text { display: contents; }
+    .ring .track { stroke: var(--track); }
+    .ring .fg { stroke: var(--accent); transition: stroke-dashoffset .6s linear; }
+    .card[data-phase="overtime"] .ring .fg, .card[data-phase="ended"] .ring .fg { stroke: #2EBD85; }
+
+    /* Docked in the taskbar, beside the Windows weather widget */
+    body.taskbar .card {
+      flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 6px;
+      background: rgba(127, 140, 155, .02); cursor: default;
+    }
+    body.taskbar .card:hover { background: rgba(127, 140, 155, .2); }
+    body.taskbar .ring { display: block; flex: none; }
+    body.taskbar .text { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
+    body.taskbar .top, body.taskbar .bar { display: none; }
+    body.taskbar .big { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    body.taskbar .sub { font-size: 11px; }
+    .card[data-phase="overtime"] .label, .card[data-phase="ended"] .label { color: #2EBD85; }
+    .card[data-phase="overtime"] .bar i, .card[data-phase="ended"] .bar i { background: #2EBD85; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card" data-phase="none">
+    <svg class="ring" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+      <circle class="track" cx="14" cy="14" r="11" />
+      <circle class="fg" id="ring" cx="14" cy="14" r="11" transform="rotate(-90 14 14)" stroke-dasharray="69.115" stroke-dashoffset="69.115" />
+    </svg>
+    <div class="text">
+      <div class="top"><span class="label" id="label">NO SHIFT</span><button class="x" id="hide" title="Hide widget" aria-label="Hide widget">×</button></div>
+      <div class="big" id="big">--:--</div>
+      <div class="sub" id="sub">Clock in from the app</div>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>
