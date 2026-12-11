@@ -10,7 +10,7 @@ clock-me-out/
 │   ├── app/index.html        the app page (Vite entry, served at /app/)
 │   └── src/
 │       ├── App.jsx, Admin.jsx   sign-in page (Google or email) and the admin dashboard
-│       └── app/                 the Clock me Out app (v3.12.44), React shell + modules
+│       └── app/                 the Clock me Out app (v3.12.45), React shell + modules
 │           ├── main.jsx, AppPage.jsx, boot.js
 │           ├── shell/           Splash, Header, Views (static markup as JSX)
 │           ├── cloudSync.js     cloud sync engine (runs first)
@@ -38,7 +38,7 @@ Signing out is under **Settings → Cloud sync → Sign out**.
 - **Start with system:** tray menu option; starts hidden in the tray.
 - The widget reads the shift from the open app, and from your cloud copy while the window is hidden, so a clock-in made on your phone shows up within about a minute.
 
-Run it: `cd desktop && npm install && npm start`. Build an installer: `npm run dist:win` (or `dist:mac`, `dist:linux`); the output is in `desktop/dist/`. Without a local build, run **Actions → Desktop installers → Run workflow** on GitHub and download the installer from the run's artifacts. To point it at another deployment, set `CLOCKMEOUT_URL`.
+Run it: `cd desktop && npm install && npm start`. Build an installer: `npm run dist:win` (or `dist:mac`, `dist:linux` for AppImage); the output is in `desktop/dist/`. Without a local build, run **Actions → Desktop installers → Run workflow** on GitHub and download the installer from the run's artifacts. To point it at another deployment, set `CLOCKMEOUT_URL`.
 
 ## How it works
 1. The sign-in page has **Sign in / Sign up** tabs: email + password, or Google. After signing in it loads your saved data and opens the app.
@@ -106,7 +106,7 @@ Open **https://clock-me-out.vercel.app/admin** and sign in with the admin email 
 | `PUT /api/state` | Replace the user's saved data |
 
 ## Versioning
-MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.44).
+MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.45).
 - **MAJOR:** a big redesign or a change that breaks saved data.
 - **MINOR:** a new feature.
 - **PATCH:** a fix or small tweak.
