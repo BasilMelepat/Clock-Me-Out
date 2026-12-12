@@ -1,7 +1,7 @@
 {
   "name": "clock-me-out-desktop",
   "productName": "Clock me Out",
-  "version": "3.12.45",
+  "version": "3.12.49",
   "description": "Clock me Out desktop app with a tray icon and an always-on-top shift widget",
   "main": "main.js",
   "author": "Basil Melepat",
@@ -23,6 +23,7 @@
     "appId": "app.clockmeout.desktop",
     "productName": "Clock me Out",
     "directories": { "output": "dist", "buildResources": "build" },
+    "protocols": [{ "name": "Clock me Out", "schemes": ["clockmeout"] }],
     "files": ["main.js", "shift.js", "preload.js", "ui/**", "build/icon.png", "package.json"],
     "win": { "target": "nsis", "icon": "build/icon.png" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },

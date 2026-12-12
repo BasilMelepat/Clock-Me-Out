@@ -41,17 +41,17 @@ function parseShift(raw, now = Date.now()) {
 
 function describeShift(p, now, signedIn = true) {
   if (!signedIn) {
-    return { phase: 'signedout', label: 'CLOCK ME OUT', big: '--:--', sub: 'Open the app to sign in', fraction: 0, tip: 'Clock me Out: signed out', trayTitle: '' };
+    return { phase: 'signedout', label: 'CLOCK ME OUT', big: '--:--', sub: 'Open the app to sign in', subShort: 'Sign in', fraction: 0, tip: 'Clock me Out: signed out', trayTitle: '' };
   }
   if (p.kind === 'ended') {
-    return { phase: 'ended', label: 'SHIFT ENDED', big: fmtClock(p.endedAt), sub: 'Go home 🏡', fraction: 1, tip: `Shift ended at ${fmtClock(p.endedAt)}`, trayTitle: 'Done' };
+    return { phase: 'ended', label: 'SHIFT ENDED', big: fmtClock(p.endedAt), sub: 'Go home 🏡', subShort: 'Go home', fraction: 1, tip: `Shift ended at ${fmtClock(p.endedAt)}`, trayTitle: 'Done' };
   }
   if (p.kind !== 'shift') {
-    return { phase: 'none', label: 'NO SHIFT', big: '--:--', sub: 'Clock in from the app', fraction: 0, tip: 'Clock me Out: no shift running', trayTitle: '' };
+    return { phase: 'none', label: 'NO SHIFT', big: '--:--', sub: 'Clock in from the app', subShort: 'No shift', fraction: 0, tip: 'Clock me Out: no shift running', trayTitle: '' };
   }
   if (now < p.startMs) {
     return {
-      phase: 'pending', label: 'CLOCK-IN IN', big: fmtHMS(p.startMs - now), sub: `Starts ${fmtClock(p.startMs)}`, fraction: 0,
+      phase: 'pending', label: 'CLOCK-IN IN', big: fmtHMS(p.startMs - now), sub: `Starts ${fmtClock(p.startMs)}`, subShort: `At ${fmtClock(p.startMs)}`, fraction: 0,
       tip: `Shift starts ${fmtClock(p.startMs)}`, trayTitle: fmtHM(p.startMs - now),
     };
   }
@@ -60,13 +60,13 @@ function describeShift(p, now, signedIn = true) {
   if (left > 0) {
     const day = sameDay(p.endsAt, now) ? '' : ' (tomorrow)';
     return {
-      phase: 'running', label: 'TIME LEFT', big: fmtHMS(left), sub: `Clock out ${outAt}${day}`,
+      phase: 'running', label: 'TIME LEFT', big: fmtHMS(left), sub: `Clock out ${outAt}${day}`, subShort: `Out ${outAt}${day ? ' +1' : ''}`,
       fraction: clamp01((now - p.startMs) / Math.max(1, p.endsAt - p.startMs)),
       tip: `Clock out ${outAt} · ${fmtHM(left)} left`, trayTitle: fmtHM(left), msLeft: left, endsAt: p.endsAt, outAt,
     };
   }
   return {
-    phase: 'overtime', label: 'PAST CLOCK-OUT', big: `+${fmtHMS(-left)}`, sub: `Clock out was ${outAt}`, fraction: 1,
+    phase: 'overtime', label: 'PAST CLOCK-OUT', big: `+${fmtHMS(-left)}`, sub: `Clock out was ${outAt}`, subShort: `Was ${outAt}`, fraction: 1,
     tip: `Past clock-out (${outAt}) by ${fmtHM(-left)}`, trayTitle: `+${fmtHM(-left)}`, msOver: -left, endsAt: p.endsAt, outAt,
   };
 }

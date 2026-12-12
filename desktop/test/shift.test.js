@@ -18,6 +18,7 @@ assert.equal(run.kind, 'shift');
 const v = describeShift(run, at(15));
 assert.equal(v.phase, 'running');
 assert.equal(v.big, '3:00:00');
+assert.match(v.subShort, /^Out /);
 assert.ok(Math.abs(v.fraction - 6 / 9) < 1e-9);
 
 assert.equal(describeShift(run, at(8)).phase, 'pending');

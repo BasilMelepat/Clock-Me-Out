@@ -10,7 +10,7 @@ clock-me-out/
 │   ├── app/index.html        the app page (Vite entry, served at /app/)
 │   └── src/
 │       ├── App.jsx, Admin.jsx   sign-in page (Google or email) and the admin dashboard
-│       └── app/                 the Clock me Out app (v3.12.45), React shell + modules
+│       └── app/                 the Clock me Out app (v3.12.49), React shell + modules
 │           ├── main.jsx, AppPage.jsx, boot.js
 │           ├── shell/           Splash, Header, Views (static markup as JSX)
 │           ├── cloudSync.js     cloud sync engine (runs first)
@@ -34,6 +34,7 @@ Signing out is under **Settings → Cloud sync → Sign out**.
 - **Widget:** on Windows it docks into the taskbar row, to the right of the weather widget: a progress ring, time left and clock-out time. Drag it left or right along the taskbar to adjust. Without a bottom taskbar (or with **Dock widget on taskbar** off) it is a floating card with a progress bar that snaps to screen edges and can be dragged anywhere. Double-click opens the app, right-click opens options.
 - **Tray icon:** tooltip shows the clock-out time and time left (macOS shows time left in the menu bar). Left-click toggles the widget (macOS: opens the menu), double-click opens the app, right-click opens the menu.
 - **Taskbar button:** while the app window is open it shows shift progress. Closing the window sends it to the tray; the widget and notifications keep running. Quit from the tray menu.
+- **Google sign-in:** clicking the Google button in the desktop app opens your default browser to `/desktop-login`. After you sign in there, the browser hands the session back to the app through the `clockmeout://` link (single-use nonce, 10 minute limit). Email and password sign-in stays inside the app.
 - **Notifications:** 10 minutes before clock-out and at clock-out.
 - **Start with system:** tray menu option; starts hidden in the tray.
 - The widget reads the shift from the open app, and from your cloud copy while the window is hidden, so a clock-in made on your phone shows up within about a minute.
@@ -106,7 +107,7 @@ Open **https://clock-me-out.vercel.app/admin** and sign in with the admin email 
 | `PUT /api/state` | Replace the user's saved data |
 
 ## Versioning
-MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.45).
+MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.49).
 - **MAJOR:** a big redesign or a change that breaks saved data.
 - **MINOR:** a new feature.
 - **PATCH:** a fix or small tweak.

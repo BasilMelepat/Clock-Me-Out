@@ -1,5 +1,6 @@
 'use strict';
 const path = require('node:path');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, nativeImage, nativeTheme, screen, shell, net, session } = require('electron');
 const { parseShift, describeShift } = require('./shift.js');
@@ -9,11 +10,14 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 const GOOGLE_HOSTS = new Set(['accounts.google.com', 'accounts.youtube.com']);
 const ICON = path.join(__dirname, 'build', 'icon.png');
 const CARD = { width: 264, height: 92, margin: 12, snap: 16 };
-const TASKBAR_WIDGET = { width: 196, defaultX: 156 }; // defaultX clears the Windows weather widget on the left of the taskbar
+const TASKBAR_WIDGET = { width: 132, defaultX: 156 }; // defaultX clears the Windows weather widget on the left of the taskbar
 const POLL_MS = 3000;
 const CLOUD_MS = 60000; // how often the cloud copy is read while the app window is hidden
 const CLOUD_SETTLE_MS = 5000; // wait after hiding so the window's last save reaches the cloud first
 const PRE_ALERT_MIN = 10;
+const PROTOCOL = 'clockmeout';
+const LOGIN_TTL_MS = 10 * 60 * 1000;
+const JWT_PATTERN = /^[\w-]+\.[\w-]+\.[\w-]+$/;
 const IS_MAC = process.platform === 'darwin';
 const STARTED_HIDDEN = process.argv.includes('--hidden');
 
@@ -61,6 +65,7 @@ let widgetLayout = 'card';
 let lastTip = '';
 let lastProgress = -2;
 let refreshing = false;
+let pendingLogin = null; // { state, expires } for the Google sign-in running in the system browser
 let offlineRetry = null;
 const fired = new Set();
 const current = { raw: null, signedIn: false };
@@ -190,6 +195,37 @@ function showOffline() {
   offlineRetry = setTimeout(() => { if (mainWin && !mainWin.isDestroyed()) mainWin.loadURL(APP_URL); }, 10000);
 }
 
+function startBrowserLogin() {
+  pendingLogin = { state: crypto.randomBytes(16).toString('hex'), expires: Date.now() + LOGIN_TTL_MS };
+  shell.openExternal(`${APP_URL}desktop-login?state=${pendingLogin.state}`);
+}
+
+// clockmeout://auth?token=<session>&state=<nonce>, sent by the browser page once Google sign-in succeeds
+async function handleAuthUrl(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    return;
+  }
+  if (url.protocol !== `${PROTOCOL}:` || url.hostname !== 'auth') return;
+  const token = url.searchParams.get('token') || '';
+  const valid = pendingLogin && Date.now() < pendingLogin.expires && url.searchParams.get('state') === pendingLogin.state
+    && JWT_PATTERN.test(token) && token.length < 4096;
+  if (!valid) return;
+  pendingLogin = null; // single use
+  showMain();
+  try {
+    if (!onAppPage()) await mainWin.loadURL(APP_URL);
+    await mainWin.webContents.executeJavaScript(`localStorage.setItem('clk_token', ${JSON.stringify(token)})`);
+    mainWin.loadURL(APP_URL).catch(() => {}); // the sign-in page sees the token and opens the app (its redirect aborts this load)
+  } catch (err) {
+    console.error('Browser sign-in handoff failed:', err);
+  }
+}
+
+const findAuthUrl = (argv) => argv.find((arg) => arg.startsWith(`${PROTOCOL}://`));
+
 function createMain(show) {
   mainWin = new BrowserWindow({
     width: 1180, height: 820, minWidth: 380, minHeight: 560, show: false, icon: ICON, title: 'Clock me Out',
@@ -200,7 +236,10 @@ function createMain(show) {
   wc.setWindowOpenHandler(({ url }) => {
     let host = '';
     try { host = new URL(url).hostname; } catch { /* invalid url */ }
-    if (GOOGLE_HOSTS.has(host)) return { action: 'allow', overrideBrowserWindowOptions: { parent: mainWin, autoHideMenuBar: true, width: 520, height: 680 } };
+    if (GOOGLE_HOSTS.has(host)) { // Google sign-in runs in the system browser, not in an embedded popup
+      startBrowserLogin();
+      return { action: 'deny' };
+    }
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -286,6 +325,11 @@ function applyOnTop() {
   if (!widgetWin || widgetWin.isDestroyed()) return;
   widgetWin.setAlwaysOnTop(settings.alwaysOnTop, 'screen-saver'); // above the taskbar
   if (IS_MAC) widgetWin.setVisibleOnAllWorkspaces(settings.alwaysOnTop);
+}
+
+// The Windows taskbar re-raises itself above other always-on-top windows whenever another app takes focus
+function keepOnTop() {
+  if (settings.alwaysOnTop && widgetWin && !widgetWin.isDestroyed() && widgetWin.isVisible()) widgetWin.moveTop();
 }
 
 function createWidget() {
@@ -379,10 +423,22 @@ ipcMain.on('widget:open', (event) => { if (fromWidget(event)) showMain(); });
 ipcMain.on('widget:hide', (event) => { if (fromWidget(event)) setWidgetVisible(false); });
 
 // ---------- lifecycle ----------
+if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
+else app.setAsDefaultProtocolClient(PROTOCOL);
+
+app.on('open-url', (event, url) => { // macOS
+  event.preventDefault();
+  handleAuthUrl(url);
+});
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', showMain);
+  app.on('second-instance', (_event, argv) => {
+    const authUrl = findAuthUrl(argv); // Windows/Linux deliver the protocol link as an argument
+    if (authUrl) handleAuthUrl(authUrl);
+    else showMain();
+  });
   app.on('before-quit', () => { app.isQuitting = true; });
   app.on('window-all-closed', () => { /* stay alive in the tray */ });
   app.on('activate', showMain);
@@ -402,5 +458,6 @@ if (!app.requestSingleInstanceLock()) {
     refresh().then(tick);
     setInterval(refresh, POLL_MS);
     setInterval(tick, 1000);
+    setInterval(keepOnTop, 300);
   });
 }

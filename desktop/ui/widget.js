@@ -13,7 +13,7 @@ window.clk.onView((view) => {
   root.setProperty('--bg', view.bg);
   setText('label', view.label);
   setText('big', view.big);
-  setText('sub', view.sub);
+  setText('sub', docked ? view.subShort : view.sub);
   $('fill').style.width = `${Math.round(view.fraction * 1000) / 10}%`;
   $('ring').style.strokeDashoffset = String(69.115 * (1 - view.fraction));
 });

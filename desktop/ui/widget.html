@@ -30,10 +30,9 @@
 
     /* Docked in the taskbar, beside the Windows weather widget */
     body.taskbar .card {
-      flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 6px;
-      background: rgba(127, 140, 155, .02); cursor: default;
+      flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 0 10px; border: 0; border-radius: 6px;
+      background: rgba(127, 140, 155, .02); cursor: default; /* near-zero alpha keeps the area clickable; fully transparent pixels are click-through on Windows */
     }
-    body.taskbar .card:hover { background: rgba(127, 140, 155, .2); }
     body.taskbar .ring { display: block; flex: none; }
     body.taskbar .text { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
     body.taskbar .top, body.taskbar .bar { display: none; }

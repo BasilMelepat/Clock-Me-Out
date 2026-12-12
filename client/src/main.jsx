@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App.jsx";
 import Admin from "./Admin.jsx";
+import DesktopLogin from "./DesktopLogin.jsx";
 import "./styles.css";
 
 // Same light/dark choice the app itself uses.
@@ -16,6 +17,7 @@ const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 const root = createRoot(document.getElementById("root"));
 const isAdmin = /^\/admin\/?$/.test(window.location.pathname);
+const isDesktopLogin = /^\/desktop-login\/?$/.test(window.location.pathname);
 
 if (isAdmin) {
   root.render(<React.StrictMode><Admin /></React.StrictMode>);
@@ -23,7 +25,7 @@ if (isAdmin) {
   <React.StrictMode>
     {clientId ? (
       <GoogleOAuthProvider clientId={clientId}>
-        <App />
+        {isDesktopLogin ? <DesktopLogin /> : <App />}
       </GoogleOAuthProvider>
     ) : (
       <main className="gate">
