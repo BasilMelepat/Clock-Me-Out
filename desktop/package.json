@@ -1,7 +1,7 @@
 {
   "name": "clock-me-out-desktop",
   "productName": "Clock me Out",
-  "version": "3.12.51",
+  "version": "3.12.53",
   "description": "Clock me Out desktop app with a tray icon and an always-on-top shift widget",
   "main": "main.js",
   "author": "Basil Melepat",

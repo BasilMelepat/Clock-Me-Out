@@ -1,7 +1,7 @@
 {
   "name": "clock-me-out-client",
   "private": true,
-  "version": "3.12.51+51",
+  "version": "3.12.53+53",
   "type": "module",
   "scripts": {
     "dev": "vite",

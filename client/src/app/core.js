@@ -1853,15 +1853,20 @@ export function startApp() {
     renderLogSummary();
   }
 
-  // Full-day leave needs only a date, so the hours fields are hidden (and cleared)
+  // Full-day leave needs only a date, so choosing it clears Hours Clocked. Paid leave also hides the hours fields;
+  // Unpaid leave keeps them visible, and entering hours there turns the day into a worked day.
   function setLogType(type) {
     logType.value = type;
     const fullLeave = type === 'paid' || type === 'unpaid';
     if (fullLeave) logDuration.value = '';
-    logDuration.closest('.log-input-box').hidden = fullLeave;
-    logTarget.closest('.log-input-box').hidden = fullLeave;
+    const hideHours = type === 'paid';
+    logDuration.closest('.log-input-box').hidden = hideHours;
+    logTarget.closest('.log-input-box').hidden = hideHours;
   }
   logType.addEventListener('change', () => setLogType(logType.value));
+  logDuration.addEventListener('input', () => {
+    if (logType.value === 'unpaid' && logDuration.value.trim()) setLogType('worked');
+  });
 
   function startEditLogEntry(id) {
     const entry = logEntries.find(e => e.id === id);
@@ -2019,6 +2024,7 @@ export function startApp() {
   }
 
   addLogEntryBtn.addEventListener('click', () => {
+    if (logType.value === 'unpaid' && logDuration.value.trim()) setLogType('worked'); // hours filled in by code, not typed
     const parsed = parseDurationText(logDuration.value);
     const target = parseInt(logTarget.value, 10) || 0;
     const date = logDateInput.value || null;
