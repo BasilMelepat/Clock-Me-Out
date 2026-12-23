@@ -775,7 +775,7 @@ export default function Views() {
             <div className="me-tiles">
               <div className="me-tile">
                 <span className="me-tile-label">
-                  Working days
+                  Days in month
                 </span>
                 <b className="me-tile-value" id="mePayWork">
                   —
@@ -867,11 +867,14 @@ export default function Views() {
               </span>
             </div>
             <div className="acct">
-              <span className="acct-avatar" aria-hidden="true">
-                <img id="acctPic" alt="" referrerPolicy="no-referrer" hidden />
-                <b id="acctInitial">
-                  ?
-                </b>
+              <span className="acct-ava">
+                <span className="acct-avatar" aria-hidden="true">
+                  <img id="acctPic" alt="" referrerPolicy="no-referrer" hidden />
+                  <b id="acctInitial">
+                    ?
+                  </b>
+                </span>
+                <i className="acct-dot" aria-hidden="true" />
               </span>
               <div className="acct-info">
                 <strong id="acctName">
@@ -881,11 +884,19 @@ export default function Views() {
                 <span id="acctEmail" />
                 {" "}
                 <span className="acct-via" id="acctVia" hidden>
-                  ✔ Signed in with Google
+                  <svg viewBox="0 0 24 24" width={12} height={12} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5 9-10" />
+                  </svg>
+                  Signed in with Google
                 </span>
               </div>
               <button className="acct-out" id="signOutBtn" type="button">
-                🚪 Sign out
+                <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <path d="m16 17 5-5-5-5" />
+                  <path d="M21 12H9" />
+                </svg>
+                Sign out
               </button>
             </div>
             <div className="settings-block" id="themeBlock">

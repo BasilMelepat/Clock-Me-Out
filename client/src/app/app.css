@@ -1943,17 +1943,20 @@ body.dark-mode #clkSplash { background: linear-gradient(160deg, var(--page-a, #0
 
 
   /* ===== v3.7.0: profile header with Sign out, redesigned name field, Cloud + Offline in one card ===== */
-  .acct { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 2px 0 14px; }
-  .acct-avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dark) 100%); color: #fff; font-size: 20px; box-shadow: 0 0 0 3px var(--card), 0 0 0 4px var(--line); }
+  .acct { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px; margin-bottom: 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, var(--sky) 14%, var(--surface)) 0%, var(--surface) 70%); }
+  .acct-ava { position: relative; flex: none; }
+  .acct-avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dark) 100%); color: #fff; font-size: 22px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sky); }
   .acct-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .acct-avatar img[hidden], .acct-avatar b[hidden] { display: none; }
-  .acct-info { display: grid; gap: 1px; flex: 1 1 140px; min-width: 0; }
-  .acct-info strong { font-size: 15px; color: var(--deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .acct-info span { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .acct-info .acct-via { color: var(--good); font-weight: 600; }
+  .acct-dot { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--good); border: 2px solid var(--surface); }
+  .acct-info { display: grid; gap: 2px; flex: 1 1 150px; min-width: 0; }
+  .acct-info strong { font-size: 16px; font-weight: 700; color: var(--deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-info > span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-info .acct-via { display: inline-flex; align-items: center; gap: 5px; justify-self: start; margin-top: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
   .acct-info .acct-via[hidden] { display: none; }
-  .acct-out { flex: none; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .acct-out:hover { border-color: #C0392B; color: #C0392B; }
+  .acct-out { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-left: auto; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+  .acct-out:hover, .acct-out:focus-visible { border-color: #E5604F; color: #E5604F; background: rgba(229, 96, 79, .1); }
+  @media (max-width: 520px) { .acct-out { width: 100%; margin-left: 0; } }
   .name-group { display: flex; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   .name-group:focus-within { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(var(--sky-rgb), 0.2); }
   .name-group .me-name-input { flex: 1 1 auto; min-width: 0; margin: 0; padding: 10px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }

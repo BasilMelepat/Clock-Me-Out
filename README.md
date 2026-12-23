@@ -10,7 +10,7 @@ clock-me-out/
 │   ├── app/index.html        the app page (Vite entry, served at /app/)
 │   └── src/
 │       ├── App.jsx, Admin.jsx   sign-in page (Google or email) and the admin dashboard
-│       └── app/                 the Clock me Out app (v3.12.49), React shell + modules
+│       └── app/                 the Clock me Out app (v3.12.51), React shell + modules
 │           ├── main.jsx, AppPage.jsx, boot.js
 │           ├── shell/           Splash, Header, Views (static markup as JSX)
 │           ├── cloudSync.js     cloud sync engine (runs first)
@@ -71,9 +71,9 @@ The Overview tab shows the month summary tiles, then **Month Goal**, **Salary De
 **Log a Day** (Daily Log tab) has a *Day type* dropdown for the same marks (plus Holiday): Paid and Unpaid leave (full day) hide the Hours Clocked and Target Hours fields; switch Day type to Worked to log hours, which drops the day's leave mark. Editing a logged day and choosing a full-day leave type replaces its hours with that leave (the toast has Undo). Click any day in Calendar View to load it into Log a Day, with its hours and Day type, and change it from there. Paid leave and Unpaid leave (full day) need only a date (Unpaid leave removes any mark from the day, so it counts as unpaid once it has passed with nothing logged), and Half day (paid or unpaid) takes the hours you worked, or none to only mark the day. Full-day leave can't be added to a date that already has logged hours. Marking a day replaces any earlier mark on it. In the calendar, paid leave is solid lime green, a paid half day is a green diagonal split, and an unpaid half day is a red one (a half day that also has hours shows a green or red ½ badge). A full paid leave day is not counted as a working day left in Month Goal.
 
 **Salary.** Use the button in the Salary Deduction card title to enter your **monthly salary** once; it applies to every month. For the selected month:
-- Working days = days in the month minus Sundays and holidays.
+- Days in month = every calendar day of the month. Sundays and holidays are paid, they just never count as unpaid leave.
 - Unpaid leave = past working days with nothing logged + 0.5 × unpaid half days. Counting starts from your first logged day, and today is not counted until it has passed.
-- Deduction % = unpaid leave ÷ working days × 100, capped at 100.
+- Deduction % = unpaid leave ÷ days in the month × 100, capped at 100.
 - Deduction = salary × deduction %. Take-home = salary − deduction.
 
 There is no separate Absent mark: log hours, or mark the day as paid leave or a paid half day, otherwise it is unpaid. Amounts are shown as plain numbers, with no currency symbol.
@@ -107,7 +107,7 @@ Open **https://clock-me-out.vercel.app/admin** and sign in with the admin email 
 | `PUT /api/state` | Replace the user's saved data |
 
 ## Versioning
-MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.49).
+MAJOR.MINOR.PATCH+BUILD, kept in `client/package.json` and `server/package.json`. The header badge reads it from `client/package.json` at build time (Vite `__APP_VERSION__`), and `client/public/sw.js` is stamped by `npm run build` (script `client/scripts/stamp-version.mjs`). Badge shown (for example v3.12.51).
 - **MAJOR:** a big redesign or a change that breaks saved data.
 - **MINOR:** a new feature.
 - **PATCH:** a fix or small tweak.

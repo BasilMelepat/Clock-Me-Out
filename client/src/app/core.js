@@ -2958,9 +2958,9 @@ export function startApp() {
     const todayISO = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     const logged = new Set(logEntries.filter(e => e.date).map(e => e.date));
     const firstLoggedISO = [...logged].sort()[0] || null;
-    const workingDays = workingDaysInMonth(y, m);
+    const monthDays = new Date(y, m + 1, 0).getDate();
     let unpaid = 0, paid = 0;
-    for (let day = 1; day <= new Date(y, m + 1, 0).getDate(); day++) {
+    for (let day = 1; day <= monthDays; day++) {
       const iso = `${prefix}${pad(day)}`;
       if (isWeeklyOffDay(new Date(y, m, day).getDay()) || holidays.has(iso)) continue;
       const leave = leaveDays.get(iso);
@@ -2969,9 +2969,9 @@ export function startApp() {
       else if (leave === 'unpaidHalf') unpaid += 0.5;
       else if (!logged.has(iso) && firstLoggedISO && iso >= firstLoggedISO && iso < todayISO) unpaid += 1;
     }
-    const pct = workingDays ? Math.min(100, unpaid / workingDays * 100) : 0;
+    const pct = Math.min(100, unpaid / monthDays * 100); // per calendar day, so Sundays and holidays stay paid
     const cut = monthlySalary * pct / 100;
-    return { workingDays, unpaid, paid, pct, cut, net: monthlySalary - cut };
+    return { monthDays, unpaid, paid, pct, cut, net: monthlySalary - cut };
   }
 
   function holidaysInMonth(y, m) {
@@ -3130,15 +3130,13 @@ export function startApp() {
     const monthLeave = leaveInMonth(y, m);
     $('meLeaveLine').textContent = `Leave: ${monthLeave.length ? monthLeave.length : 'None'} in ${monthName}`;
     $('meLeavePills').innerHTML = monthLeave.map(([d, t]) => `<span class="me-pill leave">${fmtDay(d)} · ${LEAVE_LABEL[t]}</span>`).join('');
-    setTile('mePayWork', String(sb.workingDays), `in ${monthName}`);
+    setTile('mePayWork', String(sb.monthDays), `in ${monthName}`);
     setTile('mePayUnpaid', fmtDays(sb.unpaid), sb.unpaid === 1 ? 'day' : 'days', sb.unpaid ? 'cut' : '');
     setTile('mePayPaid', fmtDays(sb.paid), sb.paid === 1 ? 'day, no deduction' : 'days, no deduction');
-    setTile('mePayPct', sb.workingDays ? fmtPct(sb.pct) : '—', sb.workingDays ? 'of salary' : 'no working days', sb.pct ? 'cut' : '');
+    setTile('mePayPct', fmtPct(sb.pct), 'of salary', sb.pct ? 'cut' : '');
     setTile('mePayCut', monthlySalary ? fmtMoney(sb.cut) : '—', monthlySalary ? '' : 'add your salary', sb.cut ? 'cut' : '');
     setTile('mePayNet', monthlySalary ? fmtMoney(sb.net) : '—', '');
-    $('mePayFormula').textContent = sb.workingDays
-      ? `${fmtDays(sb.unpaid)} unpaid ÷ ${sb.workingDays} working days = ${fmtPct(sb.pct)}. Past working days with nothing logged count as unpaid leave, plus half a day per unpaid half day. Paid leave doesn't deduct.`
-      : `There are no working days in ${monthName}.`;
+    $('mePayFormula').textContent = `${fmtDays(sb.unpaid)} unpaid ÷ ${sb.monthDays} days in the month = ${fmtPct(sb.pct)}. Past working days with nothing logged count as unpaid leave, plus half a day per unpaid half day. Paid leave, Sundays and holidays don't deduct.`;
 
     // Past months (read-only history, newest first)
     const months = {};
